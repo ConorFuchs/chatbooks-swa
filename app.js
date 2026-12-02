@@ -1,4 +1,5 @@
 const express = require('express');
+const{db, initDatabase } = require('./database/database');
 const app = express();
 const PORT = 3000;
 //set up ejs
@@ -13,6 +14,9 @@ app.use(express.static('public'));
 app.get('/', (req, res) => {
     res.send('<h1>Welcome to Chatbooks</h1> <p>Book discussion app running</p>');
 });
+
+//initialise database
+initDatabase();
 
 //start server
 app.listen(PORT, () =>{
