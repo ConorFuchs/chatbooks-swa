@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"?></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBooks - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>ChatBooks</h1>
+        <p>Create account to join discussions</p>
+    </header>
+
+    <main>
+        <section class="book-card">
+            <h2>Create an account</h2>
+
+            <% if(error) { %>
+            <p class="error-message"><%= error %></p>
+        <% } %>
+
+        <% if(success) { %>
+            <p class="success-message"><%= success %></p>
+        <% } %>
+
+            <form action="/register" method="POST">
+                <label for="username">Username:</label>
+                <input
+                type ="text"
+                id="username"
+                name="username"
+                value="<%= username %>"
+                required
+                >
+                <label for ="email">Email:</label>
+                <input
+                type ="email"
+                id="email"
+                name="email"
+                value="<%= email %>"
+                required
+                >
+
+                <label for="password">Password:</label>
+                <input
+                type ="password"
+                id="password"
+                name="password"
+                required
+                >
+
+                <button type="submit">Register</button>
+            </form>
+
+            <p>Already have an account? <a href="/login">Login here</a></p>
+            <p><a href="/">Back to homepage</a></p>
+        </section>
+        
+    </main>
+</body>

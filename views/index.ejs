@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"?></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBooks - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>ChatBooks</h1>
+        <p>A place to discuss books</p>
+    </header>
+
+    <main>
+        <h2>Explore Books</h2>
+
+        <form action="/" method="GET" class="search-form">
+            <input
+            type="text"
+            name="search"
+            placeholder="Search book title or author"
+            value="<%= search || '' %>"
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        <section class ="book-list">
+            <!--loops through books from sql-->
+            <% books.forEach(function(book) { %>
+            <a href="/books/<%= book.id %>" class="book-link">
+            <article class="book-card">
+                <h3><%= book.title %></h3>
+                <p><strong>Author:</strong><%= book.author %></p>
+                <p><%= book.description %></p>
+            </article>
+        </a>
+            
+        <% }); %>
+        </section>
+    </main>
+</body>
