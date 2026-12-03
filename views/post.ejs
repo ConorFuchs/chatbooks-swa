@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBooks - <%= post.title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <%- include('partials/navbar')%>
+    <header>
+        <h1>ChatBooks</h1>
+        <p>Join the discussions</p>
+    </header>
+
+    <main>
+        <article class="book-card">
+            <h2><%= post.title %></h2>
+
+            <p><strong>Book:</strong>
+            <a href="/books/<%= post.book_id %>">
+                <%= post.book_title %>
+                
+            </a></p>
+
+            <p><strong>Posted by: </strong>
+            <%= post.username %></p>
+
+            <p><%= post.content %></p>
+
+                    <hr>
+        <section>
+            <h2>Comments</h2>
+            <% if (comments.length >0) { %>
+            <% comments.forEach(function(comment) { %>
+                <article class="book-card">
+                    <p><strong><%= comment.username %></strong> commented:</p>
+                    <p><%= comment.content %></p>
+                   </article> 
+          <%  }); %>
+        <% }else { %>
+            <p>No comments yet</p>
+        <%}%>
+        </section>
+
+        <hr>
+        <section>
+            <h2>Add a Comment</h2>
+            <% if(error) {%>
+            <div class="error-message">
+                <%= error %>
+
+            </div>
+        <%}%>
+            <% if(loggedInUsername) { %>
+            <form action="/posts/<%= post.id %>/comments" method="POST">
+                <label for="content">Your comment: </label>
+                <textarea 
+                id="content"
+                name="content"
+                rows="4"
+                required
+                ></textarea>
+
+                <button type="submit">Submit</button>
+            </form>
+        <%}else{ %>
+        <p><a href="/login">Login to leave a comment</a></p>
+    <%}%>
+        </section>
+            <p><a href="/books/<%= post.book_id %>">Back to book</a></p>
+
+        </article>
+
+    </main>
+</body>
+</html>

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"?></html>
+<html lang="en"?>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChatBooks - Home</title>
+    <title>ChatBooks - Books</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
+    <%- include('partials/navbar')%>
     <header>
         <h1>ChatBooks</h1>
         <p>A place to discuss books</p>
@@ -18,7 +19,34 @@
             <h2><%= book.title %></h2>
             <p><strong>Author:</strong><%= book.author %></p>
             <p><%= book.description %></p>
-        </article>
+            <% if(loggedInUsername) {%>
+            <a href="/posts/new?book_id=<%= book.id %>" class ="button"> Create Post</a>
+            <%}else { %>
+            <p><a href="/login">Log in to make posts</a></p>
+        <%}%>
+    </article>
+            <!--adding book discussion information-->
+            <hr>
+            <section>
+            <h2> Book Discussions</h2>
+            <% if (posts.length >0) { %>
+            <% posts.forEach(function(post) { %>
+            <article class ="book-card">
+                <h3>
+                    <a href="/posts/<%= post.id %>">
+                        <%= post.title %>
+                    </a>
+                </h3>
+                <p><strong>Posted by:</strong><%= post.username %></p>
+                <p><%= post.content %></p>
+            
+                <a href ="/posts/<%= post.id %>">View Post</a>
+            </article>
+        <% }); %>
+    <%}else{ %>
+    <p>No discussions made for this book yet</p>
+<%}%>
+            </section>
 
         <p><a href="/">Return to Home</a></p>
     </main>
