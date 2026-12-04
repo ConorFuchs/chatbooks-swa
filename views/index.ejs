@@ -16,16 +16,25 @@
 
     <main>
         <h2>Explore Books</h2>
+        <div id="dom-test"></div>
 
         <form action="/" method="GET" class="search-form">
             <input
             type="text"
             name="search"
             placeholder="Search book title or author"
-            value="<%= search || '' %>"
+            value="<%- search || '' %>"
             >
             <button type="submit">Search</button>
         </form>
+        <!-- reflected xss vulnerability
+         search input without html escape
+         lets HTML & JS execute-->
+        <% if(search){%>
+        <div class = "search-message">
+            You searched for: <%- search %>
+        </div>
+    <%}%>
 
         <section class ="book-list">
             <!--loops through books from sql-->
@@ -41,5 +50,14 @@
         <% }); %>
         </section>
     </main>
+    <script>
+        //this branch reads untrusted input from url and inserts it using innerHTML
+        const params = new URLSearchParams(window.location.search);
+        const message = params.get('message');
+
+        if(message){
+            document.getElementById('dom-test').innerHTML= message;
+        }
+    </script>
 </body>
 </html>

@@ -36,7 +36,8 @@
             <% comments.forEach(function(comment) { %>
                 <article class="book-card">
                     <p><strong><%= comment.username %></strong> commented:</p>
-                    <p><%= comment.content %></p>
+                    <!-- adding for this branch removed = for stored XSS, comment rendered without HTML escape-->
+                    <p><%- comment.content %></p>
                    </article> 
           <%  }); %>
         <% }else { %>

@@ -21,14 +21,15 @@ app.get('/', (req, res) => {
 
     const search =req.query.search || '';
 
+    //user inputs inserted direct into sql query making it insecuree
     const sql = `
-    SELECT * FROM books WHERE title LIKE ? OR author LIKE ?
+    SELECT * FROM books WHERE title LIKE '%${search}%' OR author LIKE '%${search}%'
     ORDER BY title
     `;
 
-    const searchTerm = `%${search}%`;
 
-    db.all(sql, [searchTerm, searchTerm], (err, books) => {
+
+    db.all(sql, (err, books) => {
         if(err) {
             console.error('Error getting books: ', err.message);
             return res.status(500).send('Something went wrong loading books.');
