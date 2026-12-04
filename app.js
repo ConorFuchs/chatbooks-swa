@@ -3,6 +3,28 @@ const{db, initDatabase } = require('./database/database');
 const app = express();
 const PORT = 3000;
 const session =require('express-session');
+const bcrypt = require('bcrypt');
+const fs= require('fs');
+const path = require('path');
+
+//log security events without taking passwords etc
+function logSecurityEvent(event, details){
+    const timestamp = new Date().toISOString();
+    const logMessage = `${timestamp} | ${event} | ${details}\n`;
+
+    //appends the events to log file
+    fs.appendFile(
+        path.join(__dirname, 'security.log'),
+        logMessage,
+        (err) => {
+            if(err){
+            console.error('Unable to write security log:', err.message);
+        }
+    }
+
+  );
+}
+
 //set up ejs
 app.set('view engine', 'ejs');
 
@@ -294,23 +316,26 @@ app.get('/login', (req, res) => {
     });
 });
 
-//process login form, like reg gonna be basic in main branch il sort it in secure
+//process login form, using bcrypt for this
 app.post('/login', (req,res) => {
     const {username,password} =req.body;
-    if(!username || !password){
+    if(!username || !password ||
+        typeof username !== 'string' ||
+        typeof password !== 'string'){
         return res.status(400).render('login', {
             error: 'Enter username and password',
             loggedInUsername: req.session.username || null
         });
     }
-
+//get users username only now, making pass handled by bcrypt
     const sql=`
     SELECT * FROM users
-    WHERE username = ? AND password = ?
+    WHERE username = ?
     `;
 
-    db.get(sql, [username.trim(), password], (err, user) => {
+    db.get(sql, [username.trim()], async (err, user) => {
         if(err){
+            logSecurityEvent('Login Database Error', 'DB query failed');
             console.error('login error', err.message);
             return res.status(500).render('login', {
                 error: 'Something went wrong, try again!',
@@ -319,6 +344,7 @@ app.post('/login', (req,res) => {
         }
         //if no user
         if(!user){
+            logSecurityEvent('Login Failed', 'Invalid details');
             return res.status(401).render('login', {
                 error: 'Incorrect username or password',
                 loggedInUsername: req.session.username || null
@@ -326,10 +352,32 @@ app.post('/login', (req,res) => {
 
 
         }
+
+        try{
+            //compared the password user put in with hashed one in db
+            const passMatches = await bcrypt.compare(password, user.password);
+            //reject if passwords dont match
+            if(!passMatches){
+                logSecurityEvent('Login Failed', 'Invalid Details');
+                return res.status(401).render('login', {
+                    error: 'Incorrect username or password',
+                    loggedInUsername: req.session.username || null
+                });
+            }
+        
         //store users id and user and put on homepage
         req.session.userId = user.id;
         req.session.username = user.username;
+        logSecurityEvent('Login Success', 'Details correct');
         res.redirect('/')
+
+        }catch (error){
+            console.error('Password verification error:', error.message);
+            return res.status(500).render('login', {
+                error: 'Something went wrong',
+                loggedInUsername: req.session.username || null
+            });
+        }
     });
 
 });
@@ -347,12 +395,13 @@ app.get('/logout', (req,res) =>{
 });
 
 
-//process the reg form, gonna just store as plaintext for now and add hashing in my secure branch
-app.post('/register', (req, res) => {
+//process the reg form, using bcrypt for hashing
+app.post('/register', async (req, res) => {
     //gets info from form
     const {username, email, password} = req.body;
     //basic input vali
     if(!username || !email || !password){
+        logSecurityEvent('Registration Failed', 'Missing fields');
         return res.status(400).render('register', {
             error:'Please complete all fields',
             success: '',
@@ -364,6 +413,7 @@ app.post('/register', (req, res) => {
     }
 
     if(typeof username !== 'string' || username.trim().length <3){
+        logSecurityEvent('Registration Failed', 'Invalid User');
         return res.status(400).render('register', {
             error: 'Username has to be at least 3 characters',
             success: '',
@@ -374,6 +424,7 @@ app.post('/register', (req, res) => {
     }
     //proper email format
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        logSecurityEvent('Registration Failed', 'Invalid Email');
         return res.status(400).render('register', {
             error: 'Enter valid email address',
             success: '',
@@ -383,7 +434,8 @@ app.post('/register', (req, res) => {
         });
     }
     
-    if(password.length < 8) {
+    if(typeof password !== 'string' || password.length < 8) {
+        logSecurityEvent('Registration Failed', 'Password too short');
         return res.status(400).render('register', {
             error: 'password must be at least 8 characters.',
             success: '',
@@ -393,14 +445,20 @@ app.post('/register', (req, res) => {
         });
 
     }
+
+    //hash the passwords before storing them
+    try{
+        const hashedPass = await bcrypt.hash(password, 12);
+    
     //add submitted forms into users if it meets checks
     const sql = `
     INSERT INTO users (username, email, password)
     VALUES (?, ?, ?)
     `;
-
-    db.run(sql, [username.trim(), email.trim(), password], function(err){
+    //stored hashed password instead of plain text
+    db.run(sql, [username.trim(), email.trim(), hashedPass], function(err){
         if(err){
+            logSecurityEvent('Registration Database Error', 'DB query failed');
             console.error('Registration error:', err.message);
             return res.status(400).render('register', {
                 error: 'Registration failed. Details may already exist',
@@ -415,6 +473,11 @@ app.post('/register', (req, res) => {
         return res.redirect('/login');
 
     });
+
+} catch(err){
+    console.error('Password hashing error', err.message);
+    return res.status(500).send('Something went wrong');
+}
 });
 
 //initialise database
